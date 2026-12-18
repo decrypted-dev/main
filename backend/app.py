@@ -1144,6 +1144,12 @@ def create_app() -> Flask:
             return jsonify({"error": "chunk is required"}), 400
         if chunk_index < 0:
             return jsonify({"error": "chunk_index must be non-negative"}), 400
+        if chunk_index >= upload_session_store.max_chunks:
+            return error_response(
+                code="INVALID_CHUNK_INDEX",
+                message="chunk_index is out of bounds",
+                status=400,
+            )
 
         session_token, owner = _extract_upload_session_auth()
         chunk_sha256 = (request.headers.get("X-Chunk-Sha256") or "").strip() or None
