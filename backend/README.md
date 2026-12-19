@@ -70,7 +70,7 @@ reports key names only.
 | ANALYTICS_MAX_LOG_ENTRIES | string |  |  | Maximum number of log entries per analytics request | no | no |
 | ANALYTICS_PERSISTENCE_ENABLED | string |  |  | Enable or disable analytics persistence to durable storage | no | no |
 | ANALYTICS_ROLLOUT | string | RolloutPhase.SHADOW |  | Analytics rollout phase (off, shadow, canary, full) | no | no |
-| ANALYTICS_SAMPLING_RATE | string |  |  | Sampling rate for analytics (0.0 to 1.0) | no | no |
+| ANALYTICS_SAMPLING_RATE | float | 1.0 | finite, 0.0 to 1.0 | Sampling rate for analytics (finite float in [0.0, 1.0]; non-finite or unparseable values fall back to 1.0 with a warning) | no | no |
 | ANALYTICS_SESSION_REPLAY_PROTECTION | string |  |  | Enable or disable analytics session replay protection | no | no |
 | APP_ENV | string | development |  | Application environment (development, production, etc.) | no | no |
 | CORS_ORIGINS | list of strings | http://localhost:5173,http://127.0.0.1:5173 |  | Comma-separated list of allowed CORS origins | no | no |
