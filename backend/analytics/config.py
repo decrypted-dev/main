@@ -52,6 +52,7 @@ class AnalyticsLimits:
     max_export_bytes: int = 4_194_304
     max_import_bytes: int = 4_194_304
     max_pending_nonces: int = 16_384
+    max_nonces_per_session: int = 512
     max_session_id_bytes: int = 256
     max_concurrent_events: int = 512
     max_sampling_bucket: int = 1_000_000
@@ -66,6 +67,7 @@ class AnalyticsLimits:
             ("max_export_bytes", self.max_export_bytes),
             ("max_import_bytes", self.max_import_bytes),
             ("max_pending_nonces", self.max_pending_nonces),
+            ("max_nonces_per_session", self.max_nonces_per_session),
             ("max_session_id_bytes", self.max_session_id_bytes),
             ("max_concurrent_events", self.max_concurrent_events),
             ("max_sampling_bucket", self.max_sampling_bucket),
@@ -260,17 +262,17 @@ def load_analytics_config(**overrides) -> AnalyticsConfig:
     if raw_max_log_entries is not None:
         config.limits.max_log_entries_per_request = _clamp(raw_max_log_entries, 1)
 
-    env_sampling_rate = os.getenv("ANALYTICS_SAMPLING_RATE")
-    if env_sampling_rate is not None and env_sampling_rate.strip() != "":
-        raw_sampling_rate = _safe_float(env_sampling_rate, None)
-        if raw_sampling_rate is not None:
-            config.sampling.default_rate = _clamp_float(raw_sampling_rate, 0.0, 1.0)
-        else:
-            logger.warning(
-                "Invalid ANALYTICS_SAMPLING_RATE configuration (expected finite float in [0.0, 1.0]); "
-                "falling back to default_rate=%.1f",
-                config.sampling.default_rate,
-            )
+    raw_max_pending_nonces = _safe_int(os.getenv("ANALYTICS_MAX_PENDING_NONCES"), None)
+    if raw_max_pending_nonces is not None:
+        config.limits.max_pending_nonces = _clamp(raw_max_pending_nonces, 1)
+
+    raw_max_nonces_per_session = _safe_int(os.getenv("ANALYTICS_MAX_NONCES_PER_SESSION"), None)
+    if raw_max_nonces_per_session is not None:
+        config.limits.max_nonces_per_session = _clamp(raw_max_nonces_per_session, 1)
+
+    raw_sampling_rate = _safe_float(os.getenv("ANALYTICS_SAMPLING_RATE"), None)
+    if raw_sampling_rate is not None:
+        config.sampling.default_rate = _clamp_float(raw_sampling_rate, 0.0, 1.0)
 
     raw_consent_enabled = os.getenv("ANALYTICS_CONSENT_ENABLED")
     if raw_consent_enabled is not None:
