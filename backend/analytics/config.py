@@ -270,9 +270,17 @@ def load_analytics_config(**overrides) -> AnalyticsConfig:
     if raw_max_nonces_per_session is not None:
         config.limits.max_nonces_per_session = _clamp(raw_max_nonces_per_session, 1)
 
-    raw_sampling_rate = _safe_float(os.getenv("ANALYTICS_SAMPLING_RATE"), None)
-    if raw_sampling_rate is not None:
-        config.sampling.default_rate = _clamp_float(raw_sampling_rate, 0.0, 1.0)
+    env_sampling_rate = os.getenv("ANALYTICS_SAMPLING_RATE")
+    if env_sampling_rate is not None and env_sampling_rate.strip() != "":
+        raw_sampling_rate = _safe_float(env_sampling_rate, None)
+        if raw_sampling_rate is not None:
+            config.sampling.default_rate = _clamp_float(raw_sampling_rate, 0.0, 1.0)
+        else:
+            logger.warning(
+                "Invalid ANALYTICS_SAMPLING_RATE configuration (expected finite float in [0.0, 1.0]); "
+                "falling back to default_rate=%.1f",
+                config.sampling.default_rate,
+            )
 
     raw_consent_enabled = os.getenv("ANALYTICS_CONSENT_ENABLED")
     if raw_consent_enabled is not None:
